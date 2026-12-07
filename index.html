@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>PANAX GO</title>
   <style>
     * {
@@ -215,17 +216,6 @@
     }
     .btn-stella:hover { background-color: #c2185b; }
 
-    .btn-sound {
-      background-color: #ffd54f;
-      color: #111111;
-      font-size: 14px;
-      padding: 10px 16px;
-    }
-
-    .btn-sound.hidden {
-      display: none;
-    }
-
     .btn .ripple {
       position: absolute;
       border-radius: 50%;
@@ -246,7 +236,7 @@
     .stella-modal {
       position: fixed;
       inset: 0;
-      background-color: rgba(0, 0, 0, 0.88);
+      background-color: rgba(0, 0, 0, 0.85);
       display: none;
       align-items: center;
       justify-content: center;
@@ -297,46 +287,55 @@
       background-color: rgba(255, 255, 255, 0.35);
     }
 
-    .short-player-wrap {
+    .short-box-card {
       width: 100%;
-      aspect-ratio: 9 / 16;
-      max-height: 58vh;
+      position: relative;
       border-radius: 12px;
       overflow: hidden;
       background: #000;
-      position: relative;
+      aspect-ratio: 9 / 16;
+      max-height: 56vh;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
     }
 
-    .short-player-wrap video {
+    .short-box-card img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    .fallback-notice {
-      display: none;
+    .short-box-footer {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 18px 14px 14px;
+      background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.85) 100%);
+      display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 16px;
+      gap: 8px;
       text-align: center;
+    }
+
+    .short-box-title {
       font-size: 14px;
-      color: #ffffff;
-      background: #1e1e1e;
-      width: 100%;
-      border-radius: 10px;
-    }
-
-    .fallback-notice.show {
-      display: flex;
-    }
-
-    .fallback-notice a {
-      color: #ffd54f;
       font-weight: bold;
-      text-decoration: underline;
+      color: #ffffff;
+    }
+
+    .short-open-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #ff0033;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: bold;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 6px 16px rgba(255, 0, 51, 0.45);
     }
 
     /* ---------- MODAL FINAL ---------- */
@@ -439,26 +438,24 @@
   <div class="stella-modal" id="stellaModal">
     <div class="stella-modal-box">
       <button type="button" class="stella-modal-close" id="closeStellaModalBtn" aria-label="Cerrar">✕</button>
-      <div class="short-player-wrap" id="videoPlayerBox">
-        <video
-          id="stellaLocalVideo"
-          src="LA MEJOR NAVIDAD.mp4"
-          loop
-          playsinline
-          webkit-playsinline
-          controls
-          preload="auto"
-        ></video>
+      <div class="short-box-card">
+        <img
+          src="https://i.ytimg.com/vi/Oixa87IombM/hqdefault.jpg"
+          alt="LA MEJOR NAVIDAD - Stella TV"
+          referrerpolicy="no-referrer"
+        >
+        <div class="short-box-footer">
+          <span class="short-box-title">LA MEJOR NAVIDAD · Stella TV</span>
+          <a
+            href="https://www.youtube.com/shorts/Oixa87IombM"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="short-open-btn"
+          >
+            ▶ Abrir video en YouTube
+          </a>
+        </div>
       </div>
-      <div class="fallback-notice" id="videoFallbackNotice">
-        <span>No se pudo cargar el archivo de video en este navegador.</span>
-        <a href="https://www.youtube.com/shorts/Oixa87IombM" target="_blank" rel="noopener noreferrer">
-          Ver video de Stella TV en YouTube
-        </a>
-      </div>
-      <button type="button" id="unmuteVideoBtn" class="btn btn-sound hidden">
-        🔊 Tocar para activar sonido
-      </button>
       <a
         href="https://bit.ly/4hPAZEM"
         target="_blank"
@@ -515,10 +512,6 @@
     const closeBtn            = document.getElementById('closeBtn');
     const stellaModal         = document.getElementById('stellaModal');
     const closeStellaModalBtn = document.getElementById('closeStellaModalBtn');
-    const stellaLocalVideo    = document.getElementById('stellaLocalVideo');
-    const videoPlayerBox      = document.getElementById('videoPlayerBox');
-    const videoFallbackNotice = document.getElementById('videoFallbackNotice');
-    const unmuteVideoBtn      = document.getElementById('unmuteVideoBtn');
     const mainContent         = document.getElementById('mainContent');
     const bookContainer       = document.getElementById('bookContainer');
     const finalModal          = document.getElementById('finalModal');
@@ -535,40 +528,12 @@
       }, 5000);
     }
 
-    stellaLocalVideo.addEventListener('error', () => {
-      videoPlayerBox.style.display = 'none';
-      videoFallbackNotice.classList.add('show');
-      unmuteVideoBtn.classList.add('hidden');
-    });
-
     closeBtn.addEventListener('click', () => {
       welcomeModal.classList.add('hidden');
       stellaModal.classList.add('show');
-      stellaLocalVideo.currentTime = 0;
-      stellaLocalVideo.muted = false;
-
-      const playWithSound = stellaLocalVideo.play();
-      if (playWithSound && typeof playWithSound.catch === 'function') {
-        playWithSound.catch(() => {
-          stellaLocalVideo.muted = true;
-          unmuteVideoBtn.classList.remove('hidden');
-          const playMuted = stellaLocalVideo.play();
-          if (playMuted && typeof playMuted.catch === 'function') {
-            playMuted.catch(() => {});
-          }
-        });
-      }
-    });
-
-    unmuteVideoBtn.addEventListener('click', () => {
-      stellaLocalVideo.muted = false;
-      stellaLocalVideo.play().catch(() => {});
-      unmuteVideoBtn.classList.add('hidden');
     });
 
     closeStellaModalBtn.addEventListener('click', () => {
-      stellaLocalVideo.pause();
-      stellaLocalVideo.currentTime = 0;
       stellaModal.classList.remove('show');
       startMainFlow();
     });
