@@ -192,6 +192,7 @@
       box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
       transition: background-color 0.2s ease, transform 0.1s ease;
       -webkit-tap-highlight-color: transparent;
+      text-align: center;
     }
 
     .btn:active { transform: scale(0.98); }
@@ -208,11 +209,11 @@
     }
     .btn-trial:hover { background-color: #0e6f64; }
 
-    .btn-download {
-      background-color: #01875f;
+    .btn-stella {
+      background-color: #e91e63;
       color: #ffffff;
     }
-    .btn-download:hover { background-color: #016c4c; }
+    .btn-stella:hover { background-color: #c2185b; }
 
     .btn .ripple {
       position: absolute;
@@ -350,8 +351,8 @@
       <a href="https://wa.me/584161379797?text=Hola%20amigos%2C%20deseo%20prueba%20gratis%20de%20PANAX%20GO" target="_blank" rel="noopener noreferrer" class="btn btn-trial">
         Solicitar Prueba Gratis
       </a>
-      <a href="https://play.google.com/store/apps/details?id=com.goplus.player" target="_blank" rel="noopener noreferrer" class="btn btn-download">
-        Descargar GO PLUS
+      <a href="https://bit.ly/4hPAZEM" target="_blank" rel="noopener noreferrer" id="stellaMobileBtn" class="btn btn-stella">
+        Descargar en dispositivo móvil Stella TV
       </a>
     </div>
   </div>
@@ -368,12 +369,15 @@
   </div>
 
   <script>
-    const welcomeModal  = document.getElementById('welcomeModal');
-    const closeBtn      = document.getElementById('closeBtn');
-    const mainContent   = document.getElementById('mainContent');
-    const bookContainer = document.getElementById('bookContainer');
-    const finalModal    = document.getElementById('finalModal');
-    const closeFinalBtn = document.getElementById('closeFinalBtn');
+    const welcomeModal    = document.getElementById('welcomeModal');
+    const closeBtn        = document.getElementById('closeBtn');
+    const mainContent     = document.getElementById('mainContent');
+    const bookContainer   = document.getElementById('bookContainer');
+    const finalModal      = document.getElementById('finalModal');
+    const closeFinalBtn   = document.getElementById('closeFinalBtn');
+    const stellaMobileBtn = document.getElementById('stellaMobileBtn');
+
+    const STELLA_VIDEO_URL = 'https://www.youtube.com/shorts/tYF8qMv6Cvw';
 
     closeBtn.addEventListener('click', () => {
       welcomeModal.classList.add('hidden');
@@ -385,6 +389,12 @@
           finalModal.classList.add('show');
         }, 1300 + 6000);
       }, 5000);
+    });
+
+    stellaMobileBtn.addEventListener('click', () => {
+      setTimeout(() => {
+        window.location.href = STELLA_VIDEO_URL;
+      }, 300);
     });
 
     closeFinalBtn.addEventListener('click', () => {
