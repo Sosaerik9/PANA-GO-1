@@ -445,6 +445,7 @@
           src="LA MEJOR NAVIDAD.mp4"
           loop
           playsinline
+          webkit-playsinline
           controls
           preload="auto"
         ></video>
@@ -537,6 +538,7 @@
     stellaLocalVideo.addEventListener('error', () => {
       videoPlayerBox.style.display = 'none';
       videoFallbackNotice.classList.add('show');
+      unmuteVideoBtn.classList.add('hidden');
     });
 
     closeBtn.addEventListener('click', () => {
