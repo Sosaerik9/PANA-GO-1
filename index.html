@@ -215,6 +215,17 @@
     }
     .btn-stella:hover { background-color: #c2185b; }
 
+    .btn-sound {
+      background-color: #ffd54f;
+      color: #111111;
+      font-size: 14px;
+      padding: 10px 16px;
+    }
+
+    .btn-sound.hidden {
+      display: none;
+    }
+
     .btn .ripple {
       position: absolute;
       border-radius: 50%;
@@ -229,6 +240,77 @@
         transform: scale(4);
         opacity: 0;
       }
+    }
+
+    /* ---------- MODAL VIDEO + DESCARGA STELLA TV ---------- */
+    .stella-modal {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2200;
+      padding: 20px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .stella-modal.show {
+      display: flex;
+    }
+
+    .stella-modal-box {
+      position: relative;
+      background: #141414;
+      color: #ffffff;
+      padding: 46px 20px 22px;
+      border-radius: 16px;
+      max-width: 390px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      animation: popIn 0.35s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .stella-modal-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stella-modal-close:hover {
+      background-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .short-player-wrap {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      max-height: 58vh;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .short-player-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     /* ---------- MODAL FINAL ---------- */
@@ -328,6 +410,33 @@
     </div>
   </div>
 
+  <div class="stella-modal" id="stellaModal">
+    <div class="stella-modal-box">
+      <button type="button" class="stella-modal-close" id="closeStellaModalBtn" aria-label="Cerrar">✕</button>
+      <div class="short-player-wrap">
+        <video
+          id="stellaLocalVideo"
+          src="./LA%20MEJOR%20NAVIDAD.mp4"
+          loop
+          playsinline
+          controls
+          preload="auto"
+        ></video>
+      </div>
+      <button type="button" id="unmuteVideoBtn" class="btn btn-sound hidden">
+        🔊 Tocar para activar sonido
+      </button>
+      <a
+        href="https://bit.ly/4hPAZEM"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-stella"
+      >
+        Descargar en dispositivo móvil Stella TV
+      </a>
+    </div>
+  </div>
+
   <div class="main-content" id="mainContent">
     <div class="book-container" id="bookContainer">
       <img
@@ -351,7 +460,7 @@
       <a href="https://wa.me/584161379797?text=Hola%20amigos%2C%20deseo%20prueba%20gratis%20de%20PANAX%20GO" target="_blank" rel="noopener noreferrer" class="btn btn-trial">
         Solicitar Prueba Gratis
       </a>
-      <a href="https://bit.ly/4hPAZEM" target="_blank" rel="noopener noreferrer" id="stellaMobileBtn" class="btn btn-stella">
+      <a href="https://bit.ly/4hPAZEM" target="_blank" rel="noopener noreferrer" class="btn btn-stella">
         Descargar en dispositivo móvil Stella TV
       </a>
     </div>
@@ -369,18 +478,18 @@
   </div>
 
   <script>
-    const welcomeModal    = document.getElementById('welcomeModal');
-    const closeBtn        = document.getElementById('closeBtn');
-    const mainContent     = document.getElementById('mainContent');
-    const bookContainer   = document.getElementById('bookContainer');
-    const finalModal      = document.getElementById('finalModal');
-    const closeFinalBtn   = document.getElementById('closeFinalBtn');
-    const stellaMobileBtn = document.getElementById('stellaMobileBtn');
+    const welcomeModal        = document.getElementById('welcomeModal');
+    const closeBtn            = document.getElementById('closeBtn');
+    const stellaModal         = document.getElementById('stellaModal');
+    const closeStellaModalBtn = document.getElementById('closeStellaModalBtn');
+    const stellaLocalVideo    = document.getElementById('stellaLocalVideo');
+    const unmuteVideoBtn      = document.getElementById('unmuteVideoBtn');
+    const mainContent         = document.getElementById('mainContent');
+    const bookContainer       = document.getElementById('bookContainer');
+    const finalModal          = document.getElementById('finalModal');
+    const closeFinalBtn       = document.getElementById('closeFinalBtn');
 
-    const STELLA_VIDEO_URL = 'https://www.youtube.com/shorts/tYF8qMv6Cvw';
-
-    closeBtn.addEventListener('click', () => {
-      welcomeModal.classList.add('hidden');
+    function startMainFlow() {
       mainContent.classList.add('visible');
 
       setTimeout(() => {
@@ -389,12 +498,38 @@
           finalModal.classList.add('show');
         }, 1300 + 6000);
       }, 5000);
+    }
+
+    closeBtn.addEventListener('click', () => {
+      welcomeModal.classList.add('hidden');
+      stellaModal.classList.add('show');
+      stellaLocalVideo.currentTime = 0;
+      stellaLocalVideo.muted = false;
+
+      const playWithSound = stellaLocalVideo.play();
+      if (playWithSound && typeof playWithSound.catch === 'function') {
+        playWithSound.catch(() => {
+          stellaLocalVideo.muted = true;
+          unmuteVideoBtn.classList.remove('hidden');
+          const playMuted = stellaLocalVideo.play();
+          if (playMuted && typeof playMuted.catch === 'function') {
+            playMuted.catch(() => {});
+          }
+        });
+      }
     });
 
-    stellaMobileBtn.addEventListener('click', () => {
-      setTimeout(() => {
-        window.location.href = STELLA_VIDEO_URL;
-      }, 300);
+    unmuteVideoBtn.addEventListener('click', () => {
+      stellaLocalVideo.muted = false;
+      stellaLocalVideo.play().catch(() => {});
+      unmuteVideoBtn.classList.add('hidden');
+    });
+
+    closeStellaModalBtn.addEventListener('click', () => {
+      stellaLocalVideo.pause();
+      stellaLocalVideo.currentTime = 0;
+      stellaModal.classList.remove('show');
+      startMainFlow();
     });
 
     closeFinalBtn.addEventListener('click', () => {
@@ -417,3 +552,4 @@
   </script>
 </body>
 </html>
+```[cite: 1, 3]
