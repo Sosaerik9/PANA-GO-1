@@ -304,6 +304,7 @@
       border-radius: 12px;
       overflow: hidden;
       background: #000;
+      position: relative;
     }
 
     .short-player-wrap video {
@@ -311,6 +312,31 @@
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    .fallback-notice {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      text-align: center;
+      font-size: 14px;
+      color: #ffffff;
+      background: #1e1e1e;
+      width: 100%;
+      border-radius: 10px;
+    }
+
+    .fallback-notice.show {
+      display: flex;
+    }
+
+    .fallback-notice a {
+      color: #ffd54f;
+      font-weight: bold;
+      text-decoration: underline;
     }
 
     /* ---------- MODAL FINAL ---------- */
@@ -413,15 +439,21 @@
   <div class="stella-modal" id="stellaModal">
     <div class="stella-modal-box">
       <button type="button" class="stella-modal-close" id="closeStellaModalBtn" aria-label="Cerrar">✕</button>
-      <div class="short-player-wrap">
+      <div class="short-player-wrap" id="videoPlayerBox">
         <video
           id="stellaLocalVideo"
-          src="./LA%20MEJOR%20NAVIDAD.mp4"
+          src="LA MEJOR NAVIDAD.mp4"
           loop
           playsinline
           controls
           preload="auto"
         ></video>
+      </div>
+      <div class="fallback-notice" id="videoFallbackNotice">
+        <span>No se pudo cargar el archivo de video en este navegador.</span>
+        <a href="https://www.youtube.com/shorts/Oixa87IombM" target="_blank" rel="noopener noreferrer">
+          Ver video de Stella TV en YouTube
+        </a>
       </div>
       <button type="button" id="unmuteVideoBtn" class="btn btn-sound hidden">
         🔊 Tocar para activar sonido
@@ -483,6 +515,8 @@
     const stellaModal         = document.getElementById('stellaModal');
     const closeStellaModalBtn = document.getElementById('closeStellaModalBtn');
     const stellaLocalVideo    = document.getElementById('stellaLocalVideo');
+    const videoPlayerBox      = document.getElementById('videoPlayerBox');
+    const videoFallbackNotice = document.getElementById('videoFallbackNotice');
     const unmuteVideoBtn      = document.getElementById('unmuteVideoBtn');
     const mainContent         = document.getElementById('mainContent');
     const bookContainer       = document.getElementById('bookContainer');
@@ -499,6 +533,11 @@
         }, 1300 + 6000);
       }, 5000);
     }
+
+    stellaLocalVideo.addEventListener('error', () => {
+      videoPlayerBox.style.display = 'none';
+      videoFallbackNotice.classList.add('show');
+    });
 
     closeBtn.addEventListener('click', () => {
       welcomeModal.classList.add('hidden');
@@ -552,4 +591,3 @@
   </script>
 </body>
 </html>
-```[cite: 1, 3]
